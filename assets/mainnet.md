@@ -3,6 +3,9 @@
 This is the canonical public registry for Arkade Wrap mainnet integrations.
 The same data is available as [machine-readable JSON](/assets/mainnet.json).
 
+Live backing balances and circulating supplies are available from the
+[`GET /reserves`](/api/reserves) API.
+
 Last updated: **2026-11-17**
 
 ## Arkade asset IDs

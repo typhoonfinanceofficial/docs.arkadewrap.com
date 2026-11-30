@@ -25,6 +25,7 @@ currently required.
 | `POST` | [`/wrap`](/api/wrap) | Create a quote to wrap an external-chain asset |
 | `POST` | [`/unwrap`](/api/unwrap) | Create a quote to redeem an Arkade asset |
 | `GET` | [`/quote/:id`](/api/quote) | Read the current quote status |
+| `GET` | [`/reserves`](/api/reserves) | Inspect backing reserves and circulating supply |
 | `GET` | `/health` | Check API availability |
 
 The current OpenAPI 3.1 document is available from the production API at

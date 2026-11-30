@@ -126,6 +126,31 @@
         }
       }
     },
+    "/reserves": {
+      "get": {
+        "summary": "Get reserves and circulating supplies",
+        "description": "Returns cold, hot and pending-sweep balances, wrapped circulating supplies and Arkade control-asset ownership. Status and mismatch are aggregated across chains sharing the same wrapped asset.",
+        "operationId": "getReserves",
+        "responses": {
+          "200": {
+            "description": "Current reserve state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservesResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "summary": "Health check",
@@ -267,6 +292,127 @@
             "description": "Unix timestamp in milliseconds."
           }
         }
+      },
+      "ReservesResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["status", "assets"],
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/ReserveStatus"
+          },
+          "assets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReserveAsset"
+            }
+          }
+        }
+      },
+      "ReserveAsset": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "chain",
+          "ticker",
+          "wrappedTicker",
+          "kind",
+          "decimals",
+          "addresses",
+          "balances",
+          "circulatingSupply",
+          "status",
+          "mismatchAmount",
+          "controlAsset"
+        ],
+        "properties": {
+          "chain": {
+            "type": "string",
+            "enum": ["ethereum", "polygon", "tron"]
+          },
+          "ticker": {
+            "type": "string"
+          },
+          "wrappedTicker": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["native", "erc20", "trc20"]
+          },
+          "decimals": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "addresses": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["cold", "hot"],
+            "properties": {
+              "cold": {
+                "type": "string"
+              },
+              "hot": {
+                "type": "string"
+              }
+            }
+          },
+          "balances": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["cold", "hot", "pending"],
+            "properties": {
+              "cold": {
+                "type": "string",
+                "pattern": "^[0-9]+$"
+              },
+              "hot": {
+                "type": "string",
+                "pattern": "^[0-9]+$"
+              },
+              "pending": {
+                "type": "string",
+                "pattern": "^[0-9]+$"
+              }
+            }
+          },
+          "circulatingSupply": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ReserveStatus"
+          },
+          "mismatchAmount": {
+            "type": "string",
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "description": "Absolute difference between aggregated backing and circulating supply, formatted using the asset decimals."
+          },
+          "controlAsset": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["assetId", "owner"],
+                "properties": {
+                  "assetId": {
+                    "type": "string"
+                  },
+                  "owner": {
+                    "type": ["string", "null"]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "ReserveStatus": {
+        "type": "string",
+        "enum": ["ok", "surplus", "deficit"]
       },
       "Error": {
         "type": "object",

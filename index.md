@@ -19,6 +19,8 @@ hero:
 features:
   - title: One quote API
     details: Request a deposit destination, submit the exact transfer and poll one resource through completion.
+  - title: Verifiable reserves
+    details: Inspect backing balances, circulating supply and Arkade control-asset ownership through the public reserves API.
   - title: Multi-chain
     details: Support for native and token assets on Ethereum, Polygon and Tron, settled as Arkade assets.
   - title: Machine-readable assets

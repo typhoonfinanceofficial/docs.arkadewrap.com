@@ -42,6 +42,7 @@ export default defineConfig({
           { text: "POST /wrap", link: "/api/wrap" },
           { text: "POST /unwrap", link: "/api/unwrap" },
           { text: "GET /quote/:id", link: "/api/quote" },
+          { text: "GET /reserves", link: "/api/reserves" },
           { text: "Live API reference ↗", link: "https://api.arkadewrap.com/docs" },
         ],
       },
