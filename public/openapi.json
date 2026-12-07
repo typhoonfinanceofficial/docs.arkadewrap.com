@@ -15,6 +15,7 @@
       "post": {
         "summary": "Create a wrap quote",
         "operationId": "createWrapQuote",
+        "security": [{}, { "partnerKey": [] }],
         "requestBody": {
           "required": true,
           "content": {
@@ -39,6 +40,14 @@
           "400": {
             "$ref": "#/components/responses/Error"
           },
+          "401": {
+            "$ref": "#/components/responses/Error",
+            "description": "Invalid partner API key."
+          },
+          "403": {
+            "$ref": "#/components/responses/Error",
+            "description": "Route not enabled for the partner, or an active rate-limit ban."
+          },
           "429": {
             "$ref": "#/components/responses/Error"
           },
@@ -52,6 +61,7 @@
       "post": {
         "summary": "Create an unwrap quote",
         "operationId": "createUnwrapQuote",
+        "security": [{}, { "partnerKey": [] }],
         "requestBody": {
           "required": true,
           "content": {
@@ -75,6 +85,14 @@
           },
           "400": {
             "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error",
+            "description": "Invalid partner API key."
+          },
+          "403": {
+            "$ref": "#/components/responses/Error",
+            "description": "Route not enabled for the partner, or an active rate-limit ban."
           },
           "429": {
             "$ref": "#/components/responses/Error"
@@ -178,6 +196,14 @@
     }
   },
   "components": {
+    "securitySchemes": {
+      "partnerKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key",
+        "description": "Server-side API key for enabled partner integrations. Omit for direct quotes."
+      }
+    },
     "schemas": {
       "WrapRequest": {
         "type": "object",
@@ -270,7 +296,32 @@
             "type": ["string", "null"]
           },
           "fee_amount": {
-            "type": ["string", "null"]
+            "type": ["string", "null"],
+            "description": "Service fee in base units, excluding any partner fee."
+          },
+          "service_fee_bps": {
+            "type": "integer",
+            "description": "Service rate fixed for this quote, in basis points. Present on partner quotes only."
+          },
+          "partner_fee_bps": {
+            "type": "integer",
+            "description": "Additional partner rate fixed for this quote, in basis points. Present on partner quotes only."
+          },
+          "partner_fee_amount": {
+            "type": ["string", "null"],
+            "description": "Partner fee in base units. Present on partner quotes only; null until a deposit is observed."
+          },
+          "network_fee_amount": {
+            "type": ["string", "null"],
+            "description": "Fixed network charge in base units."
+          },
+          "min_amount": {
+            "type": ["string", "null"],
+            "description": "Minimum cumulative deposit in base units."
+          },
+          "remaining_amount": {
+            "type": ["string", "null"],
+            "description": "Additional deposit needed to reach the minimum, in base units."
           },
           "payout_amount": {
             "type": ["string", "null"]

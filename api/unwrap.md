@@ -14,6 +14,10 @@ Host: api.arkadewrap.com
 Content-Type: application/json
 ```
 
+For partner attribution and fees, include `X-API-Key` from your backend. See
+the [partner integration guide](/guide/partners) for fee disclosure and the
+additional quote fields.
+
 ```json
 {
   "chain": "ethereum",

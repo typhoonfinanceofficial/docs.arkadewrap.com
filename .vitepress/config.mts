@@ -30,6 +30,7 @@ export default defineConfig({
         items: [
           { text: "Overview", link: "/" },
           { text: "Getting started", link: "/guide/getting-started" },
+          { text: "Partner integration", link: "/guide/partners" },
           { text: "Wrap flow", link: "/guide/wrap" },
           { text: "Unwrap flow", link: "/guide/unwrap" },
           { text: "Errors & rate limits", link: "/guide/errors" },

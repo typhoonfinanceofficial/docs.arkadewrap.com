@@ -15,8 +15,10 @@ section provide integration examples and explain the quote lifecycle.
 https://api.arkadewrap.com
 ```
 
-Requests use `Content-Type: application/json`. No authentication header is
-currently required.
+Quote requests use `Content-Type: application/json`. Direct quotes need no
+authentication. Enabled integrations send `X-API-Key` on `POST /wrap` and
+`POST /unwrap` to create [partner quotes](/guide/partners). Quote status can be
+read without the key.
 
 ## Endpoints
 
@@ -28,8 +30,8 @@ currently required.
 | `GET` | [`/reserves`](/api/reserves) | Inspect backing reserves and circulating supply |
 | `GET` | `/health` | Check API availability |
 
-The current OpenAPI 3.1 document is available from the production API at
-[`https://api.arkadewrap.com/openapi.json`](https://api.arkadewrap.com/openapi.json).
+Download the [OpenAPI 3.1 document](/openapi.json) or view the
+[schema served by the production API](https://api.arkadewrap.com/openapi.json).
 
 ## Conventions
 

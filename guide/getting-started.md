@@ -1,7 +1,8 @@
 # Getting started
 
-The API accepts and returns JSON over HTTPS. It does not currently require an
-API key.
+The API accepts and returns JSON over HTTPS. Direct quotes do not require an
+API key. To create quotes with a partner fee, follow the
+[partner integration guide](/guide/partners).
 
 ```js
 const API_URL = "https://api.arkadewrap.com";
@@ -55,10 +56,9 @@ Send the selected asset:
 The service matches a transfer by chain, ticker, sender and treasury. A transfer
 from a different address will not fulfil the quote.
 
-::: danger Do not reuse treasury addresses blindly
-Always create a quote before transferring. A treasury address is not a unique
-payment address, and a direct transfer without an active matching quote may not
-be credited.
+::: danger Use the deposit address from the quote
+Always create a quote before transferring. Use its quote-specific `treasury`
+address; a transfer without an active matching quote may not be credited.
 :::
 
 ## 4. Poll the status

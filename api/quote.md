@@ -23,7 +23,7 @@ pending → deposited → processing → completed
 | `processing` | Mint, burn or payout is in progress |
 | `completed` | Payout completed |
 | `failed` | Processing failed and requires investigation |
-| `expired` | No matching deposit was detected before expiry |
+| `expired` | The quote expired before receiving enough to process |
 
 ## Response fields
 
@@ -37,8 +37,14 @@ pending → deposited → processing → completed
 | `receiver` | string | Final payout destination |
 | `treasury` | string | Required deposit destination |
 | `status` | string | Current lifecycle state |
-| `amount` | string \| null | Observed deposit in base units |
+| `amount` | string \| null | Cumulative observed deposit in base units |
 | `fee_amount` | string \| null | Protocol fee in base units |
+| `service_fee_bps` | integer | Service fee rate fixed at creation; partner quotes only |
+| `partner_fee_bps` | integer | Additional fee rate fixed at creation; partner quotes only |
+| `partner_fee_amount` | string \| null | Partner fee in base units; partner quotes only, `null` until a deposit is observed |
+| `network_fee_amount` | string \| null | Fixed network charge in base units |
+| `min_amount` | string \| null | Minimum cumulative deposit in base units |
+| `remaining_amount` | string \| null | Additional deposit needed to reach the minimum |
 | `payout_amount` | string \| null | Net payout in base units |
 | `deposit_tx_hash` | string \| null | Detected deposit transaction |
 | `mint_tx_hash` | string \| null | Arkade mint transaction for wrap |
@@ -46,5 +52,5 @@ pending → deposited → processing → completed
 | `payout_tx_hash` | string \| null | Final payout transaction |
 | `expiry` | number | Unix timestamp in milliseconds |
 
-`amount`, `fee_amount` and `payout_amount` are integer strings so they remain
-safe for arbitrary precision.
+Use arbitrary-precision integers for base-unit strings. On a
+[partner quote](/guide/partners), `fee_amount` excludes `partner_fee_amount`.
