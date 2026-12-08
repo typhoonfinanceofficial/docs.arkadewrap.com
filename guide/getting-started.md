@@ -1,7 +1,7 @@
 # Getting started
 
-The API accepts and returns JSON over HTTPS. Direct quotes do not require an
-API key. To create quotes with a partner fee, follow the
+The API accepts and returns JSON over HTTPS without authentication.
+To create quotes with a partner fee, follow the
 [partner integration guide](/guide/partners).
 
 ```js

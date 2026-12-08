@@ -1,39 +1,43 @@
 # Partner integration
 
-Partners use the same wrap and unwrap API as direct users. A partner quote adds your agreed fee on top of the Arkade Wrap service fee. Your app shows the fee before the user deposits, and you earn it in CX even when the user redeems to an external chain.
+Use the wrap and unwrap API to add a fee and receive it in CX, even when the user redeems to an external chain. No account, API key, or onboarding is required.
 
 ## 1. Get set up
 
-Ask Arkade Wrap for your API key, enabled routes, and the base URL for the environment you'll test against. A route is a direction, chain, and ticker. For example, wrapping Ethereum USDT uses `POST /wrap` with `ticker: "USDT"`, while redeeming it on Ethereum uses `POST /unwrap` with `ticker: "USDT-CX"`.
+Choose a supported route from the [asset registry](/assets/mainnet) and use a receiving address on the same Arkade network and operator as the quote service. For example, wrapping Ethereum USDT uses `POST /wrap` with `ticker: "USDT"`; redeeming to Ethereum uses `POST /unwrap` with `ticker: "USDT-CX"`.
 
-Agree on your fee rate, weekly payout cutoff, and minimum payout per CX token. Provide an Arkade receiving address for verification before payouts can begin.
+## 2. Create a quote with a fee
 
-## 2. Create quotes from your backend
+Add both fields to the JSON body on [`POST /wrap`](/api/wrap) or [`POST /unwrap`](/api/unwrap):
 
-Send `X-API-Key` on [`POST /wrap`](/api/wrap) or [`POST /unwrap`](/api/unwrap). Keep the key on your backend. Your browser or mobile app calls your backend, which forwards the quote request to Arkade Wrap. The request body is the same as for direct quotes: `chain`, `ticker`, `sender`, and `receiver`. The server sets the fee rate.
+| Field | Description |
+| --- | --- |
+| `partner_fee_bps` | Positive integer in basis points, chosen by you. `20` is 0.20%. |
+| `partner_payout_address` | Arkade address that receives your CX earnings. This is separate from the user's `receiver`. |
 
 ```js
-async function createPartnerQuote(direction, { chain, ticker, sender, receiver }) {
-  const response = await fetch(`${process.env.ARKADE_WRAP_API_URL}/${direction}`, {
+async function createPartnerQuote(apiUrl, direction, { chain, ticker, sender, receiver }, payoutAddress) {
+  const response = await fetch(`${apiUrl}/${direction}`, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "X-API-Key": process.env.ARKADE_WRAP_PARTNER_KEY,
-    },
-    body: JSON.stringify({ chain, ticker, sender, receiver }),
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      chain, ticker, sender, receiver,
+      partner_fee_bps: 20,
+      partner_payout_address: payoutAddress,
+    }),
   });
 
-  if (!response.ok) throw new Error(`Quote request failed: ${response.status}`);
+  if (!response.ok) throw new Error((await response.json()).message);
   const quote = await response.json();
 
-  if (quote.service_fee_bps == null || quote.partner_fee_bps == null) {
+  if (quote.partner_fee_bps !== 20 || !quote.partner_payout_address) {
     throw new Error("Expected a partner quote");
   }
   return quote;
 }
 ```
 
-Omitting the header creates a direct quote with no partner attribution. An invalid key returns `401`; a valid key used on a route that isn't enabled for you returns `403`. Fix the key or route rather than silently retrying without the header. Repeating the same request for the same partner can return an existing active quote, so always use the terms and deposit address in the response.
+Omit both fields for a direct quote. Your fee is added to the 0.30% service fee. Together the rates must total less than 100%, and the minimum deposit must leave a positive payout after both fees and the network charge. Invalid terms return `400`. The quote locks the fee rate and destination. Repeating a request with the same terms can return an existing active quote. Always use the deposit address in the response.
 
 ## 3. Show fees and net payout before deposit
 
@@ -57,14 +61,14 @@ For example, on a wrap of **100 USDT**, a service fee of **0.30 USDT**, partner 
 
 ## 4. Track the customer transaction
 
-Ask the user to deposit to `quote.treasury` before `quote.expiry`, following the [wrap](/guide/wrap) or [unwrap](/guide/unwrap) flow. Poll [`GET /quote/:id`](/api/quote) using the returned ID. The status endpoint does not require the API key.
+Ask the user to deposit to `quote.treasury` before `quote.expiry`, following the [wrap](/guide/wrap) or [unwrap](/guide/unwrap) flow. Poll [`GET /quote/:id`](/api/quote) using the returned ID.
 
 The rates and fixed network charge stay the same for the quote. If the user tops up a partial deposit, settlement uses the actual cumulative amount. Once a deposit is observed, `fee_amount` is the calculated service fee and `partner_fee_amount` is the calculated partner fee; neither is the final payout. Use `payout_amount` on a `completed` quote for the final amount sent to the user. A partial deposit that expires earns no partner fee.
 
-## 5. Receive weekly payouts and statements
+## 5. Track weekly payouts
 
 Wrap earnings become payable after the customer quote completes and the underlying funds are swept into treasury. Unwrap earnings become payable after the underlying payout completes. Failed or expired quotes earn nothing.
 
-At the weekly cutoff, eligible earnings are grouped by CX token across routes. Balances below the agreed minimum carry forward. Qualifying balances are sent in full to your verified Arkade wallet; Arkade Wrap covers the BTC attached to the transfer and any transfer fee.
+At the weekly cutoff, eligible earnings are grouped by payout address and CX token across routes. Balances below the minimum for that token carry forward. Qualifying balances are sent in full to the address on the quote; Arkade Wrap covers the attached BTC and any transfer fee. To use a different address, send it on future quotes. Earlier earnings stay with the original address.
 
-Arkade Wrap shares a weekly CSV with the quote IDs, earnings, unpaid balances, and confirmed payout transaction IDs. Use the transaction IDs to reconcile the statement with your Arkade wallet. To change the payout address, contact Arkade Wrap so the new address can be verified.
+Save your quote IDs to track earnings. On `GET /quote/:id`, `partner_payout_tx_hash` is `null` until the batch transfer is confirmed. Several quotes can share the same batch transaction ID. Use `partner_fee_amount` for each quote's share and the transaction ID to reconcile the transfer in your wallet.

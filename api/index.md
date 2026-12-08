@@ -15,10 +15,10 @@ section provide integration examples and explain the quote lifecycle.
 https://api.arkadewrap.com
 ```
 
-Quote requests use `Content-Type: application/json`. Direct quotes need no
-authentication. Enabled integrations send `X-API-Key` on `POST /wrap` and
-`POST /unwrap` to create [partner quotes](/guide/partners). Quote status can be
-read without the key.
+Quote requests use `Content-Type: application/json`. To add a fee, send
+`partner_fee_bps` and `partner_payout_address` in the JSON body of `POST /wrap`
+or `POST /unwrap`. See [partner integration](/guide/partners). Quote creation
+and status do not require authentication.
 
 ## Endpoints
 

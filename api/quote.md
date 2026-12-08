@@ -42,6 +42,8 @@ pending → deposited → processing → completed
 | `service_fee_bps` | integer | Service fee rate fixed at creation; partner quotes only |
 | `partner_fee_bps` | integer | Additional fee rate fixed at creation; partner quotes only |
 | `partner_fee_amount` | string \| null | Partner fee in base units; partner quotes only, `null` until a deposit is observed |
+| `partner_payout_address` | string | Arkade destination fixed for the partner fee; partner quotes only |
+| `partner_payout_tx_hash` | string \| null | Confirmed Arkade batch payout for the partner fee; partner quotes only, `null` until paid |
 | `network_fee_amount` | string \| null | Fixed network charge in base units |
 | `min_amount` | string \| null | Minimum cumulative deposit in base units |
 | `remaining_amount` | string \| null | Additional deposit needed to reach the minimum |

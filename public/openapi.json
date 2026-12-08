@@ -15,7 +15,6 @@
       "post": {
         "summary": "Create a wrap quote",
         "operationId": "createWrapQuote",
-        "security": [{}, { "partnerKey": [] }],
         "requestBody": {
           "required": true,
           "content": {
@@ -40,13 +39,9 @@
           "400": {
             "$ref": "#/components/responses/Error"
           },
-          "401": {
-            "$ref": "#/components/responses/Error",
-            "description": "Invalid partner API key."
-          },
           "403": {
             "$ref": "#/components/responses/Error",
-            "description": "Route not enabled for the partner, or an active rate-limit ban."
+            "description": "Active rate-limit ban."
           },
           "429": {
             "$ref": "#/components/responses/Error"
@@ -61,7 +56,6 @@
       "post": {
         "summary": "Create an unwrap quote",
         "operationId": "createUnwrapQuote",
-        "security": [{}, { "partnerKey": [] }],
         "requestBody": {
           "required": true,
           "content": {
@@ -86,13 +80,9 @@
           "400": {
             "$ref": "#/components/responses/Error"
           },
-          "401": {
-            "$ref": "#/components/responses/Error",
-            "description": "Invalid partner API key."
-          },
           "403": {
             "$ref": "#/components/responses/Error",
-            "description": "Route not enabled for the partner, or an active rate-limit ban."
+            "description": "Active rate-limit ban."
           },
           "429": {
             "$ref": "#/components/responses/Error"
@@ -196,20 +186,22 @@
     }
   },
   "components": {
-    "securitySchemes": {
-      "partnerKey": {
-        "type": "apiKey",
-        "in": "header",
-        "name": "X-API-Key",
-        "description": "Server-side API key for enabled partner integrations. Omit for direct quotes."
-      }
-    },
     "schemas": {
       "WrapRequest": {
         "type": "object",
         "additionalProperties": false,
         "required": ["chain", "ticker", "sender", "receiver"],
+        "dependentRequired": {
+          "partner_fee_bps": ["partner_payout_address"],
+          "partner_payout_address": ["partner_fee_bps"]
+        },
         "properties": {
+          "partner_fee_bps": {
+            "$ref": "#/components/schemas/PartnerFeeBps"
+          },
+          "partner_payout_address": {
+            "$ref": "#/components/schemas/PartnerPayoutAddress"
+          },
           "chain": {
             "type": "string",
             "enum": ["ethereum", "polygon", "tron"]
@@ -232,7 +224,17 @@
         "type": "object",
         "additionalProperties": false,
         "required": ["chain", "ticker", "sender", "receiver"],
+        "dependentRequired": {
+          "partner_fee_bps": ["partner_payout_address"],
+          "partner_payout_address": ["partner_fee_bps"]
+        },
         "properties": {
+          "partner_fee_bps": {
+            "$ref": "#/components/schemas/PartnerFeeBps"
+          },
+          "partner_payout_address": {
+            "$ref": "#/components/schemas/PartnerPayoutAddress"
+          },
           "chain": {
             "type": "string",
             "enum": ["ethereum", "polygon", "tron"]
@@ -250,6 +252,18 @@
             "description": "Destination-chain payout address."
           }
         }
+      },
+      "PartnerFeeBps": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9999,
+        "description": "Additional fee chosen by the integration, in basis points. The service and partner rates must total less than 100%, and the minimum deposit must yield a positive payout after all fees."
+      },
+      "PartnerPayoutAddress": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 255,
+        "description": "Arkade address that receives partner earnings."
       },
       "Quote": {
         "type": "object",
@@ -310,6 +324,14 @@
           "partner_fee_amount": {
             "type": ["string", "null"],
             "description": "Partner fee in base units. Present on partner quotes only; null until a deposit is observed."
+          },
+          "partner_payout_address": {
+            "type": "string",
+            "description": "Arkade destination fixed for the partner fee. Present on partner quotes only."
+          },
+          "partner_payout_tx_hash": {
+            "type": ["string", "null"],
+            "description": "Confirmed Arkade batch payout for the partner fee. Present on partner quotes only; null until paid."
           },
           "network_fee_amount": {
             "type": ["string", "null"],

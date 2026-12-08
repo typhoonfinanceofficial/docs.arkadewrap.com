@@ -14,10 +14,6 @@ Host: api.arkadewrap.com
 Content-Type: application/json
 ```
 
-For partner attribution and fees, include `X-API-Key` from your backend. See
-the [partner integration guide](/guide/partners) for fee disclosure and the
-additional quote fields.
-
 ```json
 {
   "chain": "ethereum",
@@ -33,6 +29,10 @@ additional quote fields.
 | `ticker` | string | Arkade ticker, including the `-CX` suffix |
 | `sender` | string | Arkade address that will originate the deposit |
 | `receiver` | string | Destination-chain payout address |
+| `partner_fee_bps` | integer (optional) | Additional fee chosen by the integration, in basis points |
+| `partner_payout_address` | string (optional) | Arkade address that receives partner earnings in CX |
+
+Supply both partner fields or omit both. See the [partner integration guide](/guide/partners) for fee disclosure.
 
 ::: warning Ticker format
 Unlike `/wrap`, this endpoint expects the Arkade CX ticker. Use `USDT-CX`
