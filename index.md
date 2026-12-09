@@ -29,7 +29,7 @@ features:
 
 ## How it works
 
-Arkade Wrap is a custodial bridge between external chains and Arkade:
+Arkade Wrap is a bridge between external chains and Arkade:
 
 1. Your application requests a time-limited quote.
 2. The API returns the treasury address for that quote.
