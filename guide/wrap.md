@@ -8,9 +8,9 @@ counterpart, such as `USDT` into `USDT-CX`.
 ```text
 POST /wrap
     ↓
-receive quote and external-chain treasury
+receive quote and dedicated external-chain deposit address
     ↓
-send the underlying asset from quote.sender to quote.treasury
+send the underlying asset to quote.treasury
     ↓
 pending → deposited → processing → completed
     ↓
@@ -21,9 +21,9 @@ receive the Arkade asset at quote.receiver
 
 - Pass the underlying ticker in the request, for example `ETH`, `USDT`, `POL`
   or `TRX`.
-- The sender must be an address on the selected external chain.
 - The receiver must be a mainnet Arkade address beginning with `ark1`.
-- Transfer from the exact sender used to create the quote.
+- Reach the cumulative `min_amount` at the quote's `treasury` before `expiry`.
+  A partial deposit on an expired quote is not refunded.
 - ERC-20 and TRC-20 transfers must use the contract listed in the
   [mainnet registry](/assets/mainnet).
 - Treat a quote as successful only after `status` becomes `completed`.

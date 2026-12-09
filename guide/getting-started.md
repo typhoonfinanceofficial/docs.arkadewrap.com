@@ -27,7 +27,7 @@ The registry's `operations` array indicates whether a pair supports `wrap`,
 
 ## 2. Create a quote
 
-For a wrap, identify the source chain sender and the Arkade receiver:
+For a wrap, choose the source chain and the Arkade payout address:
 
 ```js
 const response = await fetch(`${API_URL}/wrap`, {
@@ -36,7 +36,6 @@ const response = await fetch(`${API_URL}/wrap`, {
   body: JSON.stringify({
     chain: "ethereum",
     ticker: "USDT",
-    sender: "0xYourEthereumAddress",
     receiver: "ark1yourarkadeaddress",
   }),
 });
@@ -49,16 +48,19 @@ const quote = await response.json();
 
 Send the selected asset:
 
-- **from exactly** the `sender` supplied in the request;
 - **to exactly** `quote.treasury`;
-- before `quote.expiry`, expressed as Unix time in milliseconds.
+- on the network for that deposit: the source chain for wrap, Arkade for unwrap;
+- in time for the total to reach `quote.min_amount` before `quote.expiry`
+  (Unix time in milliseconds).
 
-The service matches a transfer by chain, ticker, sender and treasury. A transfer
-from a different address will not fulfil the quote.
+The deposit address and asset identify the quote. `quote.receiver` is the
+destination for the payout. If a partial deposit is observed, poll the same
+quote and use `remaining_amount` to top up to the same address before expiry.
 
 ::: danger Use the deposit address from the quote
 Always create a quote before transferring. Use its quote-specific `treasury`
 address; a transfer without an active matching quote may not be credited.
+Partial deposits are not refunded after expiry.
 :::
 
 ## 4. Poll the status

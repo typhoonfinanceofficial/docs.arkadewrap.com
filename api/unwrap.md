@@ -18,7 +18,6 @@ Content-Type: application/json
 {
   "chain": "ethereum",
   "ticker": "USDT-CX",
-  "sender": "ark1yourmainnetarkadeaddress",
   "receiver": "0x742d35cc6634c0532925a3b844bc9e7595f0beb1"
 }
 ```
@@ -27,7 +26,6 @@ Content-Type: application/json
 | --- | --- | --- |
 | `chain` | string | Destination chain |
 | `ticker` | string | Arkade ticker, including the `-CX` suffix |
-| `sender` | string | Arkade address that will originate the deposit |
 | `receiver` | string | Destination-chain payout address |
 | `partner_fee_bps` | integer (optional) | Additional fee chosen by the integration, in basis points |
 | `partner_payout_address` | string (optional) | Arkade address that receives partner earnings in CX |
@@ -47,11 +45,12 @@ curl --request POST https://api.arkadewrap.com/unwrap \
   --data '{
     "chain": "ethereum",
     "ticker": "USDT-CX",
-    "sender": "ark1yourmainnetarkadeaddress",
     "receiver": "0x742d35cc6634c0532925a3b844bc9e7595f0beb1"
   }'
 ```
 
 The response has the same shape as a [wrap quote](/api/wrap), with
-`type: "unwrap"`. Send the correct Arkade asset ID to `treasury` from the exact
-`sender`, then poll [`GET /quote/:id`](/api/quote).
+`type: "unwrap"` and a new Arkade `treasury` address dedicated to this quote.
+Deposit the correct Arkade asset there and reach `min_amount` before `expiry`,
+then poll [`GET /quote/:id`](/api/quote). The payout goes to `receiver` on the
+destination chain.

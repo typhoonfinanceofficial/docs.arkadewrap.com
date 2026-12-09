@@ -18,7 +18,6 @@ Content-Type: application/json
 {
   "chain": "ethereum",
   "ticker": "USDT",
-  "sender": "0x742d35cc6634c0532925a3b844bc9e7595f0beb1",
   "receiver": "ark1yourmainnetarkadeaddress"
 }
 ```
@@ -27,7 +26,6 @@ Content-Type: application/json
 | --- | --- | --- |
 | `chain` | string | Source chain: `ethereum`, `polygon` or `tron` |
 | `ticker` | string | Underlying ticker enabled for wrapping |
-| `sender` | string | Address that will originate the deposit |
 | `receiver` | string | Arkade address that will receive the CX asset |
 | `partner_fee_bps` | integer (optional) | Additional fee chosen by the integration, in basis points |
 | `partner_payout_address` | string (optional) | Arkade address that receives partner earnings |
@@ -42,7 +40,6 @@ curl --request POST https://api.arkadewrap.com/wrap \
   --data '{
     "chain": "ethereum",
     "ticker": "USDT",
-    "sender": "0x742d35cc6634c0532925a3b844bc9e7595f0beb1",
     "receiver": "ark1yourmainnetarkadeaddress"
   }'
 ```
@@ -55,13 +52,15 @@ curl --request POST https://api.arkadewrap.com/wrap \
   "type": "wrap",
   "chain": "ethereum",
   "ticker": "USDT",
-  "sender": "0x742d35cc6634c0532925a3b844bc9e7595f0beb1",
   "receiver": "ark1yourmainnetarkadeaddress",
   "treasury": "0x00000000000000000000000000000000deadbeef",
   "status": "pending",
   "amount": null,
   "fee_amount": null,
   "payout_amount": null,
+  "min_amount": "50000000",
+  "remaining_amount": "50000000",
+  "network_fee_amount": "5000000",
   "deposit_tx_hash": null,
   "mint_tx_hash": null,
   "burn_tx_hash": null,
@@ -70,5 +69,6 @@ curl --request POST https://api.arkadewrap.com/wrap \
 }
 ```
 
-Deposit to `treasury` from the exact `sender` before `expiry`, then poll
-[`GET /quote/:id`](/api/quote).
+Each request creates a new quote with a dedicated `treasury` on the source
+chain. Deposit the requested asset there and reach `min_amount` before `expiry`,
+then poll [`GET /quote/:id`](/api/quote). The payout goes to `receiver`.

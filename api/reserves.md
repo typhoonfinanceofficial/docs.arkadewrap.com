@@ -84,7 +84,7 @@ Treat `deficit` as the highest-severity state.
 | `addresses.hot` | string | Index-0 hot-wallet address |
 | `balances.cold` | string | Cold-wallet balance in base units |
 | `balances.hot` | string | Hot-wallet balance in base units |
-| `balances.pending` | string | Funds in quote addresses awaiting sweep, in base units |
+| `balances.pending` | string | Funds in wrap quote addresses awaiting sweep, in base units; excludes expired quotes |
 | `circulatingSupply` | string | Arkade supply outside the treasury, in base units |
 | `status` | string | `ok`, `surplus` or `deficit` |
 | `mismatchAmount` | string | Absolute backing difference formatted with asset decimals |

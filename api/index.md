@@ -20,6 +20,10 @@ Quote requests use `Content-Type: application/json`. To add a fee, send
 or `POST /unwrap`. See [partner integration](/guide/partners). Quote creation
 and status do not require authentication.
 
+Both quote endpoints require `chain`, `ticker`, and `receiver`. Each successful
+POST creates a new quote with its own deposit address (`treasury`), even if the
+request body is identical to an earlier one.
+
 ## Endpoints
 
 | Method | Path | Purpose |

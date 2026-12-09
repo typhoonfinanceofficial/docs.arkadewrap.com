@@ -16,12 +16,12 @@ Add both fields to the JSON body on [`POST /wrap`](/api/wrap) or [`POST /unwrap`
 | `partner_payout_address` | Arkade address that receives your CX earnings. This is separate from the user's `receiver`. |
 
 ```js
-async function createPartnerQuote(apiUrl, direction, { chain, ticker, sender, receiver }, payoutAddress) {
+async function createPartnerQuote(apiUrl, direction, { chain, ticker, receiver }, payoutAddress) {
   const response = await fetch(`${apiUrl}/${direction}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      chain, ticker, sender, receiver,
+      chain, ticker, receiver,
       partner_fee_bps: 20,
       partner_payout_address: payoutAddress,
     }),
@@ -37,7 +37,7 @@ async function createPartnerQuote(apiUrl, direction, { chain, ticker, sender, re
 }
 ```
 
-Omit both fields for a direct quote. Your fee is added to the 0.30% service fee. Together the rates must total less than 100%, and the minimum deposit must leave a positive payout after both fees and the network charge. Invalid terms return `400`. The quote locks the fee rate and destination. Repeating a request with the same terms can return an existing active quote. Always use the deposit address in the response.
+Omit both fields for a direct quote. Your fee is added to the 0.30% service fee. Together the rates must total less than 100%, and the minimum deposit must leave a positive payout after both fees and the network charge. Invalid terms return `400`. The quote locks the fee rate and destination. Each successful request returns a new quote and deposit address, even when the terms are identical.
 
 ## 3. Show fees and net payout before deposit
 
@@ -63,7 +63,7 @@ For example, on a wrap of **100 USDT**, a service fee of **0.30 USDT**, partner 
 
 Ask the user to deposit to `quote.treasury` before `quote.expiry`, following the [wrap](/guide/wrap) or [unwrap](/guide/unwrap) flow. Poll [`GET /quote/:id`](/api/quote) using the returned ID.
 
-The rates and fixed network charge stay the same for the quote. If the user tops up a partial deposit, settlement uses the actual cumulative amount. Once a deposit is observed, `fee_amount` is the calculated service fee and `partner_fee_amount` is the calculated partner fee; neither is the final payout. Use `payout_amount` on a `completed` quote for the final amount sent to the user. A partial deposit that expires earns no partner fee.
+The rates and fixed network charge stay the same for the quote. If the user tops up a partial deposit before expiry, settlement uses the actual cumulative amount. Once a deposit is observed, `fee_amount` is the calculated service fee and `partner_fee_amount` is the calculated partner fee; neither is the final payout. Use `payout_amount` on a `completed` quote for the final amount sent to the user. A partial deposit that expires is not refunded and earns no partner fee.
 
 ## 5. Track weekly payouts
 
