@@ -24,6 +24,9 @@ Every non-success response uses the same JSON envelope:
 
 - Retry only `429` and `5xx` responses automatically.
 - Use exponential backoff with jitter.
+- Quote creation is not idempotent. Retrying a POST after a timeout may create
+  an additional quote. Keep tracking the original quote if you already have
+  its ID or have shown its deposit address to the user.
 - Do not create another quote merely because status polling failed.
 - Keep the original quote ID and resume polling.
 - Limit polling to a reasonable cadence, such as once every 5–10 seconds.

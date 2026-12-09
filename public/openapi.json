@@ -14,6 +14,7 @@
     "/wrap": {
       "post": {
         "summary": "Create a wrap quote",
+        "description": "Each successful request reserves a new deposit address on the source chain. Deposit to treasury and reach min_amount before expiry. Partial deposits are not refunded after expiry. The wrapped asset is paid to receiver on Arkade.",
         "operationId": "createWrapQuote",
         "requestBody": {
           "required": true,
@@ -55,6 +56,7 @@
     "/unwrap": {
       "post": {
         "summary": "Create an unwrap quote",
+        "description": "Each successful request reserves a new deposit address on Arkade. Deposit to treasury and reach min_amount before expiry. Partial deposits are not refunded after expiry. The underlying asset is paid to receiver on the destination chain.",
         "operationId": "createUnwrapQuote",
         "requestBody": {
           "required": true,
@@ -189,8 +191,7 @@
     "schemas": {
       "WrapRequest": {
         "type": "object",
-        "additionalProperties": false,
-        "required": ["chain", "ticker", "sender", "receiver"],
+        "required": ["chain", "ticker", "receiver"],
         "dependentRequired": {
           "partner_fee_bps": ["partner_payout_address"],
           "partner_payout_address": ["partner_fee_bps"]
@@ -210,10 +211,6 @@
             "type": "string",
             "description": "Underlying asset ticker."
           },
-          "sender": {
-            "type": "string",
-            "description": "Source-chain deposit address."
-          },
           "receiver": {
             "type": "string",
             "description": "Arkade payout address."
@@ -222,8 +219,7 @@
       },
       "UnwrapRequest": {
         "type": "object",
-        "additionalProperties": false,
-        "required": ["chain", "ticker", "sender", "receiver"],
+        "required": ["chain", "ticker", "receiver"],
         "dependentRequired": {
           "partner_fee_bps": ["partner_payout_address"],
           "partner_payout_address": ["partner_fee_bps"]
@@ -242,10 +238,6 @@
           "ticker": {
             "type": "string",
             "description": "Arkade ticker including the -CX suffix."
-          },
-          "sender": {
-            "type": "string",
-            "description": "Arkade deposit address."
           },
           "receiver": {
             "type": "string",
@@ -272,7 +264,6 @@
           "type",
           "chain",
           "ticker",
-          "sender",
           "receiver",
           "treasury",
           "status",
@@ -293,14 +284,13 @@
           "ticker": {
             "type": "string"
           },
-          "sender": {
-            "type": "string"
-          },
           "receiver": {
-            "type": "string"
+            "type": "string",
+            "description": "Payout address on Arkade for wrap or on the destination chain for unwrap."
           },
           "treasury": {
-            "type": "string"
+            "type": "string",
+            "description": "Deposit address dedicated to this quote, on the source chain for wrap or on Arkade for unwrap."
           },
           "status": {
             "type": "string",
@@ -359,6 +349,15 @@
           },
           "payout_tx_hash": {
             "type": ["string", "null"]
+          },
+          "sweep_status": {
+            "type": ["string", "null"],
+            "enum": ["pending", "processing", "completed", "failed", null],
+            "description": "Wrap-only status of the sweep to the cold wallet."
+          },
+          "sweep_tx_hash": {
+            "type": ["string", "null"],
+            "description": "Transaction hash of the completed wrap sweep."
           },
           "expiry": {
             "type": "number",
@@ -445,7 +444,8 @@
               },
               "pending": {
                 "type": "string",
-                "pattern": "^[0-9]+$"
+                "pattern": "^[0-9]+$",
+                "description": "Funds in wrap quote addresses awaiting sweep, in base units; excludes expired quotes."
               }
             }
           },

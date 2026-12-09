@@ -18,12 +18,16 @@ pending → deposited → processing → completed
 
 | Status | Meaning |
 | --- | --- |
-| `pending` | Waiting for a matching deposit |
-| `deposited` | Deposit detected; may be waiting for confirmations or liquidity |
+| `pending` | Waiting for the first deposit or for top-ups to reach the minimum |
+| `deposited` | The minimum has been reached; may be waiting for confirmations or liquidity |
 | `processing` | Mint, burn or payout is in progress |
 | `completed` | Payout completed |
 | `failed` | Processing failed and requires investigation |
 | `expired` | The quote expired before receiving enough to process |
+
+Deposits to the same `treasury` are added together while the quote is pending.
+Use `remaining_amount` to see how much more is needed. A partial deposit that
+expires below the minimum does not trigger a payout or refund.
 
 ## Response fields
 
@@ -33,9 +37,8 @@ pending → deposited → processing → completed
 | `type` | string | `wrap` or `unwrap` |
 | `chain` | string | External source or destination chain |
 | `ticker` | string | Requested asset ticker |
-| `sender` | string | Required deposit origin |
 | `receiver` | string | Final payout destination |
-| `treasury` | string | Required deposit destination |
+| `treasury` | string | Deposit address dedicated to this quote |
 | `status` | string | Current lifecycle state |
 | `amount` | string \| null | Cumulative observed deposit in base units |
 | `fee_amount` | string \| null | Protocol fee in base units |
@@ -52,6 +55,8 @@ pending → deposited → processing → completed
 | `mint_tx_hash` | string \| null | Arkade mint transaction for wrap |
 | `burn_tx_hash` | string \| null | Arkade burn transaction for unwrap |
 | `payout_tx_hash` | string \| null | Final payout transaction |
+| `sweep_status` | string \| null | Wrap-only state of the transfer from the deposit address to the cold wallet |
+| `sweep_tx_hash` | string \| null | Transaction hash of the completed wrap sweep |
 | `expiry` | number | Unix timestamp in milliseconds |
 
 Use arbitrary-precision integers for base-unit strings. On a

@@ -8,9 +8,9 @@ destination chain.
 ```text
 POST /unwrap
     ↓
-receive quote and Arkade treasury
+receive quote and dedicated Arkade deposit address
     ↓
-send the CX asset from quote.sender to quote.treasury
+send the CX asset to quote.treasury
     ↓
 pending → deposited → processing → completed
     ↓
@@ -21,8 +21,9 @@ receive the underlying asset at quote.receiver
 
 - Pass the **Arkade ticker** in the request, for example `ETH-CX`, `USDT-CX`,
   `POL-CX` or `TRX-CX`.
-- The sender must be the Arkade address that makes the deposit.
 - The receiver must be valid for the selected destination chain.
+- Reach the cumulative `min_amount` at the quote's `treasury` before `expiry`.
+  A partial deposit on an expired quote is not refunded.
 - Use the Arkade asset ID from the [mainnet registry](/assets/mainnet).
 - Check that the selected pair includes `unwrap` in `operations`.
 
